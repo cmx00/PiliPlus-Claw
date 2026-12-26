@@ -64,6 +64,7 @@ void main() {
       ..add([card(5)])
       ..mix(items, 0, [], (_) => false);
     expect(items, original);
+    expect(pool.available, 1);
   });
   test(
     'reject unrelated sources, invalid BV IDs, and external cover hosts',

@@ -6,6 +6,14 @@
 
 独立包名 `io.github.cmx00.piliplusclaw`，可以和原版同时安装。两边的登录、设置和下载各自独立。预览版只提供 arm64-v8a 安装包。更新请使用同一签名的 Releases 安装包，Actions 里的临时构建用于测试。
 
+## 在手机上看效果
+
+| 首页混排 | 长按看理由 | 连接设置 |
+| --- | --- | --- |
+| <img src="docs/screens/mix-clean.png" width="245" alt="首页第二排左侧带 Claw 标记的卡片"> | <img src="docs/screens/reason.png" width="245" alt="推荐理由弹窗"> | <img src="docs/screens/settings-new.png" width="245" alt="使用本地测试服务的连接设置"> |
+
+实机截图使用未登录 B 站的客户端和独立测试库。测试库有四条公开视频，图中的回环地址只用于演示。
+
 ## 接入自己的 OpenBiliClaw
 
 1. 先确认手机可以打开你的 OpenBiliClaw 服务。推荐使用 HTTPS。也支持可信内网的 IPv4 地址，HTTP 会明文传输登录信息。

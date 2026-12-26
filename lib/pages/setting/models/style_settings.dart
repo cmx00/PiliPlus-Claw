@@ -727,8 +727,8 @@ Future<void> _showSpacingDialog(
     context: context,
     builder: (context) => DualSliderDialog(
       title: const Text('首页推荐卡片间距'),
-      description1: const Text('左右边距（默认 12 dp）'),
-      description2: const Text('卡片间距（默认 8 dp）'),
+      description1: const Text('左右边距（默认 5 dp）'),
+      description2: const Text('卡片间距（默认 6 dp）'),
       value1: Pref.recommendMargin,
       value2: Pref.recommendGap,
       min: 0,

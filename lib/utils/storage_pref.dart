@@ -185,10 +185,10 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.smallCardWidth, defaultValue: 240.0);
 
   static double get recommendMargin =>
-      _setting.get(SettingBoxKey.recommendMargin, defaultValue: 12.0);
+      _setting.get(SettingBoxKey.recommendMargin, defaultValue: 5.0);
 
   static double get recommendGap =>
-      _setting.get(SettingBoxKey.recommendGap, defaultValue: 8.0);
+      _setting.get(SettingBoxKey.recommendGap, defaultValue: 6.0);
 
   static double get recommendCardWidth =>
       _setting.get(SettingBoxKey.recommendCardWidth, defaultValue: 240.0);
@@ -461,7 +461,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.cdnSpeedTest, defaultValue: true);
 
   static bool get autoUpdate =>
-      _setting.get(SettingBoxKey.autoUpdate, defaultValue: true);
+      _setting.get(SettingBoxKey.autoUpdate, defaultValue: false);
 
   static bool get horizontalPreview =>
       _setting.get(SettingBoxKey.horizontalPreview, defaultValue: false);

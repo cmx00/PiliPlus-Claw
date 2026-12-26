@@ -1,0 +1,48 @@
+name: Claw Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [claw]
+    paths-ignore: ['**.md', 'docs/**']
+  schedule:
+    - cron: '23 5 * * 1'
+permissions:
+  contents: read
+jobs:
+  android:
+    if: github.repository == 'cmx00/PiliPlus-Claw'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check upstream compatibility in an ephemeral checkout
+        if: github.event_name == 'schedule'
+        run: |
+          git fetch --no-tags https://github.com/bggRGjQaUbCoE/PiliPlus.git main
+          git -c user.name=ci -c user.email=ci@example.org merge --no-edit FETCH_HEAD
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+          cache-dependency-path: android/**/*.gradle.kts
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: stable
+      - name: Apply upstream Flutter and Material patches
+        shell: pwsh
+        run: lib/scripts/patch.ps1 android
+      - name: Test
+        run: flutter test --no-pub test/utils/cdn*_test.dart $(find test -name 'claw*_test.dart')
+      - name: Assemble preview
+        run: flutter build apk --release --no-pub --target-platform android-arm64 --build-number=$((10000+GITHUB_RUN_NUMBER))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claw-preview-arm64
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7

@@ -21,6 +21,7 @@ List<BaseRcmdVideoItemModel> feed() => List.generate(
   (i) => RcmdVideoItemModel.fromJson({
     ...row(100 + i),
     'goto': 'av',
+    'duration': 90,
     'stat': {},
     'owner': {},
   }),

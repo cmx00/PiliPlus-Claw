@@ -22,8 +22,8 @@ List<BaseRcmdVideoItemModel> feed() => List.generate(
     ...row(100 + i),
     'goto': 'av',
     'duration': 90,
-    'stat': {},
-    'owner': {},
+    'stat': <String, dynamic>{},
+    'owner': <String, dynamic>{},
   }),
   growable: true,
 ).cast<BaseRcmdVideoItemModel>().toList();

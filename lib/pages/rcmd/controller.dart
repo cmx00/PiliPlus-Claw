@@ -36,7 +36,6 @@ class RcmdController extends CommonListController with RefreshImplMixin {
 
   @override
   Future<LoadingState> customGetData() {
-    if (page == 0) Claw.instance.prefetch();
     return switch (rcmdSource) {
       RcmdSource.app => VideoHttp.rcmdVideoListApp(freshIdx: page),
       // 桌面端：与官方 Windows 客户端一致，每次请求 30 条
@@ -97,6 +96,7 @@ class RcmdController extends CommonListController with RefreshImplMixin {
   Future<void> onRefresh() {
     page = 0;
     isEnd = false;
+    Claw.instance.prefetch(interactive: true);
     return queryData();
   }
 

@@ -98,6 +98,18 @@ class ClawApi {
       }
     }
     result ??= await call('/api/recommendations');
+    return _parse(result, badge);
+  }
+
+  Future<List<ClawCard>> append({required bool badge}) async {
+    final page = await call(
+      '/api/recommendations/append',
+      body: {'source_platform': 'bilibili'},
+    );
+    return _parse(page, badge);
+  }
+
+  List<ClawCard> _parse(Map result, bool badge) {
     return (result['items'] as List)
         .whereType<Map>()
         .map((r) => ClawCard.parse(r, this, badge: badge))
@@ -124,6 +136,7 @@ class Claw {
   ClawApi? _api;
   ClawPool pool = ClawPool();
   int percent = 10;
+  bool refill = false;
   bool enabled = false, badge = true, clicks = false, progress = false;
   String status = '尚未连接';
   String get address => _api?.base.origin ?? '';
@@ -143,6 +156,7 @@ class Claw {
       badge = cfg['badge'];
       clicks = cfg['clicks'];
       progress = cfg['progress'];
+      refill = cfg['refill'] == true;
       unawaited(prefetch());
     } catch (_) {
       status = '本地连接信息不可用，请重新登录';
@@ -157,6 +171,7 @@ class Claw {
     bool label,
     bool feedback,
     bool watch,
+    bool replenish,
   ) async {
     final base = ClawApi.address(url);
     final api = ClawApi(
@@ -177,6 +192,7 @@ class Claw {
         'badge': label,
         'clicks': feedback,
         'progress': watch && feedback,
+        'refill': replenish,
       }),
     );
     _api = api;
@@ -185,6 +201,7 @@ class Claw {
     badge = label;
     clicks = feedback;
     progress = watch && feedback;
+    refill = replenish;
     _loading = null;
     pool = ClawPool()..add(cards);
     _next = DateTime.now().add(const Duration(seconds: 60));
@@ -195,13 +212,13 @@ class Claw {
     await _storage.delete(key: _key);
     _api = null;
     pool = ClawPool();
-    enabled = clicks = progress = false;
+    enabled = clicks = progress = refill = false;
     _next = null;
     _loading = null;
     status = '已移除本机连接';
   }
 
-  Future<void> prefetch() async {
+  Future<void> prefetch({bool interactive = false}) async {
     final api = _api;
     if (!enabled ||
         api == null ||
@@ -212,9 +229,17 @@ class Claw {
     if (_loading != null) return _loading;
     _next = DateTime.now().add(const Duration(minutes: 1));
     try {
-      await (_loading = api.read(badge: badge).then((cards) {
+      await (_loading = api.read(badge: badge).then((cards) async {
         if (_api != api) return;
+        final before = pool.available;
         pool.add(cards);
+        // Only user-initiated refresh can request a batch. Never send the
+        // native feed or watch history as exclusions.
+        if (interactive && refill && before == pool.available && before < 3) {
+          final fresh = await api.append(badge: badge);
+          if (_api != api) return;
+          pool.add(fresh);
+        }
         status = '连接正常，${pool.available} 条可用候选';
       }));
     } catch (e) {

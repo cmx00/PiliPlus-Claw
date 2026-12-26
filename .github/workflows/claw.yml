@@ -43,7 +43,11 @@ jobs:
       - name: Test
         run: flutter test --no-pub test/utils/cdn*_test.dart $(find test -name 'claw*_test.dart')
       - name: Assemble preview
-        run: flutter build apk --release --no-pub --target-platform android-arm64 --build-number=$((10000+GITHUB_RUN_NUMBER))
+        run: |
+          code=$((10000+GITHUB_RUN_NUMBER))
+          flutter build apk --release --no-pub --target-platform android-arm64 --build-number="$code" \
+            --dart-define=pili.name="Claw $code" --dart-define=pili.code="$code" \
+            --dart-define=pili.time="$(date +%s)" --dart-define=pili.hash="$(git rev-parse --short HEAD)"
       - uses: actions/upload-artifact@v4
         with:
           name: claw-preview-arm64

@@ -12,6 +12,7 @@ class _ClawSettingsState extends State<ClawSettings> {
   late final server = TextEditingController(text: claw.address);
   final password = TextEditingController();
   late int ratio = claw.percent;
+  late bool refill = claw.refill;
   late bool enabled = claw.address.isEmpty || claw.enabled;
   late bool badge = claw.badge, clicks = claw.clicks, progress = claw.progress;
   late String status = claw.status;
@@ -44,6 +45,7 @@ class _ClawSettingsState extends State<ClawSettings> {
         badge,
         clicks,
         progress,
+        refill,
       );
       if (mounted) password.clear();
       status = '${claw.status}。已保存，下拉刷新首页生效。';
@@ -118,6 +120,13 @@ class _ClawSettingsState extends State<ClawSettings> {
                 subtitle: const Text('长按卡片查看推荐理由'),
                 value: badge,
                 onChanged: (v) => setState(() => badge = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('候选不足时请求下一批'),
+                subtitle: const Text('仅在手动刷新时请求，最多每分钟一批，会消耗服务端推荐库存'),
+                value: refill,
+                onChanged: (v) => setState(() => refill = v),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,

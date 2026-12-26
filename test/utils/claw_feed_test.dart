@@ -59,8 +59,8 @@ void main() {
   test('empty pool and disabled mixing leave original data intact', () {
     final items = feed();
     final original = [...items];
-    final pool = ClawPool()..mix(items, 20, [], (_) => false);
-    pool
+    final pool = ClawPool()
+      ..mix(items, 20, [], (_) => false)
       ..add([card(5)])
       ..mix(items, 0, [], (_) => false);
     expect(items, original);
